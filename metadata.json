@@ -1,0 +1,5 @@
+{
+  "name": "Cloning GeoGusser",
+  "description": "A geography guessing game where artificial intelligence generates the world, and you guess the location.",
+  "requestFramePermissions": []
+}
