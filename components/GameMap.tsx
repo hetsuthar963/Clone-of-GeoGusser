@@ -1,6 +1,7 @@
+
 import React, { useEffect, useRef } from 'react';
 import { Coordinates, MapMode } from '../types';
-import { Maximize2, Minimize2, Send, MapPin } from 'lucide-react';
+import { Maximize2, Minimize2, Crosshair, Send, Map as MapIcon } from 'lucide-react';
 
 declare var google: any;
 
@@ -31,29 +32,27 @@ export const GameMap: React.FC<GameMapProps> = ({
   const markerCorrect = useRef<any>(null);
   const polyline = useRef<any>(null);
 
-  // Initialize Map
   useEffect(() => {
     if (!mapRef.current || mapInstance.current) return;
 
     mapInstance.current = new google.maps.Map(mapRef.current, {
       center: { lat: 20, lng: 0 },
       zoom: 2,
-      disableDefaultUI: true, // Clean look
-      zoomControl: true,      // Allow zooming
-      mapTypeControl: false,
-      streetViewControl: false,
-      fullscreenControl: false,
-      clickableIcons: false,  // Disable POI clicking
-      gestureHandling: 'greedy', // Improves usability
+      disableDefaultUI: true,
+      zoomControl: true,
+      backgroundColor: '#020617',
+      mapId: "DEMO_MAP_ID",
+      clickableIcons: false,
+      gestureHandling: 'greedy',
       styles: [
-        {
-          featureType: "poi",
-          stylers: [{ visibility: "off" }]
-        },
-        {
-          featureType: "transit",
-          stylers: [{ visibility: "off" }]
-        }
+        { elementType: "geometry", stylers: [{ color: "#1e293b" }] }, 
+        { elementType: "labels.text.stroke", stylers: [{ color: "#1e293b" }] },
+        { elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] }, 
+        { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#f8fafc" }] },
+        { featureType: "poi", stylers: [{ visibility: "off" }] },
+        { featureType: "road", elementType: "geometry", stylers: [{ color: "#475569" }] }, 
+        { featureType: "water", elementType: "geometry", stylers: [{ color: "#0f172a" }] },
+        { featureType: "transit", stylers: [{ visibility: "off" }] }
       ]
     });
 
@@ -66,10 +65,8 @@ export const GameMap: React.FC<GameMapProps> = ({
     });
   }, []);
 
-  // Handle Resize Trigger
   useEffect(() => {
     if (mapInstance.current) {
-        // Allow transition to finish before triggering resize
         const timeout = setTimeout(() => {
             google.maps.event.trigger(mapInstance.current, "resize");
             if (guess && !isExpanded) {
@@ -80,24 +77,21 @@ export const GameMap: React.FC<GameMapProps> = ({
     }
   }, [isExpanded, className]);
 
-  // Update Markers & Lines
   useEffect(() => {
     if (!mapInstance.current) return;
 
-    // Cleanup
     if (markerGuess.current) markerGuess.current.setMap(null);
     if (markerCorrect.current) markerCorrect.current.setMap(null);
     if (polyline.current) polyline.current.setMap(null);
 
-    // 1. User Guess Marker
     if (guess) {
       markerGuess.current = new google.maps.Marker({
         position: guess,
         map: mapInstance.current,
         icon: {
             path: google.maps.SymbolPath.CIRCLE,
-            scale: 6,
-            fillColor: '#ef4444', // Red-500
+            scale: 7,
+            fillColor: '#f97316', // Orange
             fillOpacity: 1,
             strokeColor: '#ffffff',
             strokeWeight: 2,
@@ -105,75 +99,86 @@ export const GameMap: React.FC<GameMapProps> = ({
       });
     }
 
-    // 2. Result Visualization
     if (mode === MapMode.RESULT && correctLocation && guess) {
-      // Correct Location Marker
       markerCorrect.current = new google.maps.Marker({
         position: correctLocation,
         map: mapInstance.current,
         icon: {
-            url: "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
-            scaledSize: new google.maps.Size(40, 40)
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 7,
+            fillColor: '#06b6d4', // Cyan
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
         },
-        animation: google.maps.Animation.DROP
       });
 
-      // Dashed Line
       polyline.current = new google.maps.Polyline({
         path: [guess, correctLocation],
         geodesic: true,
-        strokeColor: '#eab308', // Yellow-500
-        strokeOpacity: 0,
+        strokeColor: '#f97316',
+        strokeOpacity: 0.8,
         strokeWeight: 3,
-        icons: [{
-            icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 },
-            offset: '0',
-            repeat: '20px'
-        }],
         map: mapInstance.current
       });
 
-      // Fit bounds to show both points
       const bounds = new google.maps.LatLngBounds();
       bounds.extend(guess);
       bounds.extend(correctLocation);
-      mapInstance.current.fitBounds(bounds, 50); // 50px padding
+      mapInstance.current.fitBounds(bounds, 50);
     }
   }, [guess, correctLocation, mode]);
 
   return (
-    <div className={`relative z-10 bg-gray-800 shadow-2xl overflow-hidden flex flex-col ${className}`}>
+    <div className={`relative z-10 game-panel flex flex-col transition-all duration-300 ease-out ${className} group overflow-hidden`}>
       
-      {/* Header / Toolbar */}
-      <div className="absolute top-0 left-0 right-0 z-10 p-2 flex justify-end pointer-events-none">
-        <button 
+      {/* Header Bar */}
+      {isExpanded && (
+        <div className="absolute top-0 left-0 right-0 h-12 bg-black/60 border-b border-white/5 flex items-center justify-between px-4 z-20 backdrop-blur-sm">
+            <span className="text-sm font-bold uppercase tracking-widest text-cyan-400 flex items-center gap-2 font-game">
+                <MapIcon size={16}/> SAT-LINK
+            </span>
+            <button 
+                onClick={(e) => { e.stopPropagation(); onToggleExpand(); }}
+                className="p-2 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors"
+            >
+                <Minimize2 size={18} />
+            </button>
+        </div>
+      )}
+
+      {!isExpanded && (
+          <button 
             onClick={(e) => { e.stopPropagation(); onToggleExpand(); }}
-            className="pointer-events-auto p-2 bg-black/50 hover:bg-black/80 text-white rounded-lg backdrop-blur-sm transition-all"
-            title={isExpanded ? "Minimize Map" : "Maximize Map"}
-        >
-            {isExpanded ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
-        </button>
-      </div>
+            className="absolute top-0 right-0 z-20 p-2 bg-orange-500 text-white transition-colors clip-path-angle hover:bg-orange-400 shadow-lg"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 100% 100%, 20% 100%)' }}
+          >
+            <Maximize2 size={18} />
+          </button>
+      )}
 
-      {/* Map Container */}
-      <div ref={mapRef} className="w-full h-full bg-[#1a1a1a] cursor-crosshair" />
+      <div ref={mapRef} className="w-full h-full bg-[#020617] cursor-crosshair" />
 
-      {/* Footer / Action Bar (Only visible when playing/guessing) */}
+      {!isExpanded && !guess && mode === MapMode.GUESSING && (
+         <div className="absolute inset-0 pointer-events-none flex items-center justify-center bg-black/30 backdrop-blur-[1px]">
+            <span className="text-xs font-bold text-white uppercase tracking-widest border border-white/20 px-3 py-1 bg-black/50 backdrop-blur-md rounded">Deploy Pin</span>
+         </div>
+      )}
+
       {mode === MapMode.GUESSING && (
-        <div className="absolute bottom-0 left-0 right-0 p-4 pointer-events-none flex justify-center">
+        <div className={`absolute bottom-0 left-0 right-0 p-6 pointer-events-none flex justify-center transition-all duration-300 ${isExpanded ? 'translate-y-0' : 'translate-y-20'}`}>
             {guess ? (
                  <button 
                     onClick={(e) => { e.stopPropagation(); onSubmit(); }}
-                    className="pointer-events-auto px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all flex items-center gap-2 animate-in slide-in-from-bottom-4"
+                    className="pointer-events-auto btn-game-primary px-12 py-4 text-lg shadow-xl flex items-center gap-3 animate-in slide-in-from-bottom-4"
                  >
-                    <Send size={18} />
-                    GUESS
+                    <Send size={18} /> CONFIRM DROP
                  </button>
-            ) : isExpanded ? (
-                <div className="pointer-events-auto px-4 py-2 bg-black/60 backdrop-blur text-gray-300 text-sm rounded-full border border-white/10">
-                    Click map to place pin
+            ) : (
+                <div className="pointer-events-auto px-6 py-3 bg-black/80 backdrop-blur border border-white/10 text-slate-400 text-xs font-bold uppercase tracking-widest clip-path-angle">
+                    <span className="flex items-center gap-2"><Crosshair size={16} className="text-orange-500"/> Awaiting Coordinates</span>
                 </div>
-            ) : null}
+            )}
         </div>
       )}
     </div>

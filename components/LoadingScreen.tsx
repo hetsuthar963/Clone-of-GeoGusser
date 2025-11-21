@@ -1,5 +1,6 @@
+
 import React from 'react';
-import { Loader2, Globe2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface LoadingScreenProps {
   message: string;
@@ -7,15 +8,11 @@ interface LoadingScreenProps {
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ message }) => {
   return (
-    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black text-white">
-      <div className="relative">
-        <div className="absolute inset-0 animate-pulse bg-purple-500/20 blur-3xl rounded-full"></div>
-        <Globe2 size={64} className="text-purple-400 animate-bounce mb-8 relative z-10" />
-      </div>
-      <h2 className="text-2xl font-light mb-4 tracking-widest uppercase">AI is Traveling</h2>
-      <div className="flex items-center gap-2 text-gray-400">
-        <Loader2 className="animate-spin" size={20} />
-        <span>{message}</span>
+    <div className="absolute inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center bg-grid-hex">
+      <div className="game-panel p-12 flex flex-col items-center">
+          <Loader2 className="text-orange-500 animate-spin mb-8 drop-shadow-[0_0_15px_rgba(249,115,22,0.6)]" size={48} />
+          <div className="text-2xl font-black text-white uppercase tracking-widest mb-2 italic">System Processing</div>
+          <div className="text-sm font-mono text-cyan-500 animate-pulse uppercase tracking-widest">{message}</div>
       </div>
     </div>
   );

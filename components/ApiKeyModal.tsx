@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Map, Key, AlertTriangle, ExternalLink } from 'lucide-react';
+import { Key, AlertTriangle, ExternalLink, HelpCircle, ShieldCheck } from 'lucide-react';
 
 interface ApiKeyModalProps {
   onSubmit: (key: string) => void;
@@ -11,73 +11,52 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onSubmit, error }) => 
   const [inputKey, setInputKey] = useState('');
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/95 p-4">
-      <div className="bg-gray-900 border border-gray-700 p-8 rounded-2xl max-w-md w-full shadow-2xl">
-        <div className="flex flex-col items-center mb-6">
-           <div className="p-4 bg-blue-500/10 rounded-full mb-4">
-             <Map className="text-blue-400" size={40} />
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="glass-panel w-full max-w-md p-8 rounded-2xl animate-in fade-in zoom-in-95 duration-300">
+        
+        <div className="text-center mb-10">
+           <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mx-auto mb-6 border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.2)]">
+             <ShieldCheck className="text-zinc-400" size={24} />
            </div>
-           <h2 className="text-2xl font-bold text-white">Setup Google Maps</h2>
-           <p className="text-gray-400 text-center mt-2 text-sm">
-             A valid Google Maps API Key is required for the official Street View experience.
-           </p>
+           <h1 className="text-xl font-bold text-white mb-2 font-game uppercase tracking-wide">Authentication Required</h1>
+           <p className="text-sm text-zinc-500">Connect to Google Maps Platform to begin.</p>
         </div>
 
         {error && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
-                <div className="flex items-start gap-3 text-red-200 text-sm">
-                    <AlertTriangle className="shrink-0 mt-0.5" size={18} />
-                    <div className="flex flex-col gap-2">
-                        <span className="font-bold">API Error Detected</span>
-                        <span className="opacity-80">{error}</span>
-                    </div>
+            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg flex gap-3">
+                <AlertTriangle className="text-red-500 shrink-0" size={18} />
+                <div className="text-xs text-red-200">
+                    <strong className="block mb-1 text-red-400">Connection Error</strong>
+                    {error}
                 </div>
-                {error.includes("not enabled") && (
-                    <a 
-                        href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 flex items-center justify-center gap-2 text-xs bg-red-500/20 hover:bg-red-500/30 text-red-100 py-2 rounded-lg transition-colors"
-                    >
-                        Enable Maps JavaScript API <ExternalLink size={12} />
-                    </a>
-                )}
             </div>
         )}
 
         <div className="space-y-4">
-           <div>
-             <label className="block text-xs uppercase text-gray-500 font-bold mb-2">Paste API Key</label>
-             <div className="relative">
-                <Key className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={16} />
+            <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2">API Key</label>
                 <input 
                     type="text"
                     value={inputKey}
                     onChange={(e) => setInputKey(e.target.value)}
                     placeholder="AIzaSy..."
-                    className="w-full bg-black border border-gray-700 rounded-lg py-3 pl-10 pr-4 text-white focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white font-mono text-sm focus:border-blue-500 focus:outline-none transition-colors placeholder:text-zinc-700 focus:bg-black/60"
+                    spellCheck="false"
                 />
-             </div>
-           </div>
+            </div>
 
-           <button 
-             onClick={() => onSubmit(inputKey)}
-             disabled={!inputKey}
-             className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-lg transition-all"
-           >
-             Start Game
-           </button>
+            <button 
+                onClick={() => onSubmit(inputKey)}
+                disabled={!inputKey}
+                className="btn-game-primary w-full py-4 rounded-lg font-bold text-sm uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                style={{ clipPath: 'none', borderRadius: '0.5rem' }} // Override clip-path for modal button
+            >
+                Authenticate
+            </button>
 
-           <div className="pt-4 border-t border-gray-800 flex flex-col gap-2 text-center">
-               <a 
-                  href="https://developers.google.com/maps/documentation/javascript/get-api-key" 
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-gray-500 hover:text-blue-400 transition-colors flex items-center justify-center gap-1"
-               >
-                  How to get an API Key <ExternalLink size={10} />
-               </a>
-           </div>
+            <p className="text-center text-xs text-zinc-600 mt-6">
+                Key is stored locally on your device.
+            </p>
         </div>
       </div>
     </div>
